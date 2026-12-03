@@ -1,0 +1,278 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10294c">
+<title>MS MART | Smart Shopping</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fa;color:#17243b;font-family:Arial,sans-serif}
+header{background:#10294c;color:white;padding:18px 5%}
+.top{display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:27px;font-weight:900;color:#ffb52d}
+.search{padding:16px;background:white}
+.search input{width:100%;padding:14px;border:1px solid #ddd;border-radius:12px;font-size:15px}
+h2{font-size:19px;margin:23px 5% 12px}
+.categories{display:flex;gap:11px;overflow-x:auto;padding:10px 5%}
+.cat{background:white;border:0;border-radius:12px;padding:13px;min-width:85px}
+.cat b{display:block;font-size:25px;margin-bottom:5px}
+.banner{margin:18px 5%;padding:25px;border-radius:16px;background:linear-gradient(120deg,#10294c,#32669c);color:white}
+.banner h2{margin:0;font-size:24px}
+.banner p{line-height:1.5}
+.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px}
+.card{background:white;padding:12px;border-radius:14px;position:relative;box-shadow:0 3px 12px #00000008}
+.card img{width:100%;height:125px;object-fit:contain}
+.card h3{font-size:14px}
+.price{font-size:16px;font-weight:bold;color:#10294c}
+.old{font-size:11px;color:#999;text-decoration:line-through}
+.heart{position:absolute;right:10px;top:10px;background:white;border:0;font-size:21px}
+.buy,.btn{display:block;background:#ffb52d;color:#17243b;text-decoration:none;text-align:center;border:0;border-radius:9px;padding:11px;font-weight:bold;cursor:pointer}
+.panel{background:white;margin:16px;padding:17px;border-radius:14px}
+.panel input,.panel select{width:100%;padding:12px;margin:7px 0 13px;border:1px solid #ddd;border-radius:9px}
+.panel label{font-size:13px}
+.adminProduct{border-bottom:1px solid #eee;padding:12px 0}
+.adminProduct button{margin:5px}
+nav{position:sticky;bottom:0;background:white;display:flex;justify-content:space-around;padding:13px 3%;box-shadow:0 -3px 12px #0001}
+nav button{border:0;background:white;font-size:12px;color:#263a59}
+nav span{display:block;font-size:20px;margin-bottom:4px}
+footer{text-align:center;padding:24px;color:#777;font-size:12px}
+.hidden{display:none}
+@media(min-width:700px){
+.products{grid-template-columns:repeat(4,minmax(0,1fr))}
+.banner{padding:40px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="top">
+<div>
+<div class="logo">MS MART 🛍️</div>
+<small>Your Smart Shopping Destination</small>
+</div>
+<div style="font-size:25px">🛒</div>
+</div>
+</header>
+
+<div class="search">
+<input id="search" placeholder="🔍 Search products..." oninput="render()">
+</div>
+
+<h2>All Categories</h2>
+<div class="categories">
+<button class="cat" onclick="choose('All')"><b>🛍️</b>All</button>
+<button class="cat" onclick="choose('Fashion')"><b>👕</b>Fashion</button>
+<button class="cat" onclick="choose('Beauty')"><b>💄</b>Beauty</button>
+<button class="cat" onclick="choose('Electronics')"><b>📱</b>Electronics</button>
+<button class="cat" onclick="choose('Home')"><b>🏠</b>Home</button>
+<button class="cat" onclick="choose('Sports')"><b>⚽</b>Sports</button>
+</div>
+
+<div class="banner">
+<h2 style="color:white">Discover Amazing Deals!</h2>
+<p>Explore trending products and find your favourite deals.</p>
+<strong style="color:#ffb52d">SHOP SMART. SAVE MORE.</strong>
+</div>
+
+<h2>🔥 Trending Products</h2>
+<div class="products" id="trending"></div>
+
+<h2>🏷️ Best Deals</h2>
+<div class="products" id="deals"></div>
+
+<h2>❤️ My Wishlist</h2>
+<div class="products" id="wishlist"></div>
+
+<section class="panel" id="admin">
+<h2 style="margin:0 0 15px">⚙️ Admin Dashboard</h2>
+<p style="font-size:12px;color:#888">
+Development preview only. Do not publish this admin panel publicly.
+</p>
+
+<form id="productForm">
+<label>Product Name</label>
+<input id="name" required placeholder="Product name">
+
+<label>Product Image URL</label>
+<input id="image" required type="url" placeholder="https://example.com/image.jpg">
+
+<label>Selling Price (₹)</label>
+<input id="price" required type="number" min="1">
+
+<label>Original Price (₹)</label>
+<input id="old" type="number" min="1">
+
+<label>Category</label>
+<select id="category">
+<option>Fashion</option>
+<option>Beauty</option>
+<option>Electronics</option>
+<option>Home</option>
+<option>Sports</option>
+</select>
+
+<label>Affiliate Platform</label>
+<select id="platform">
+<option>Amazon</option>
+<option>Flipkart</option>
+<option>Meesho</option>
+</select>
+
+<label>Affiliate Product URL</label>
+<input id="link" type="url" placeholder="Paste approved affiliate URL">
+
+<label><input id="trendingCheck" type="checkbox"> Trending Product</label>
+<br><br>
+<label><input id="dealCheck" type="checkbox"> Best Deal</label>
+<br><br>
+
+<button class="btn" type="submit">+ Save Product</button>
+</form>
+
+<h3>Manage Products</h3>
+<div id="manage"></div>
+</section>
+
+<footer>
+<b>MS MART</b>
+<p>Your Smart Shopping Destination</p>
+<p>We may earn a commission from eligible purchases.</p>
+</footer>
+
+<nav>
+<button onclick="window.scrollTo(0,0)"><span>🏠</span>Home</button>
+<button onclick="document.querySelector('.categories').scrollIntoView()"><span>▦</span>Categories</button>
+<button onclick="document.getElementById('trending').scrollIntoView()"><span>🔥</span>Trending</button>
+<button onclick="document.getElementById('wishlist').scrollIntoView()"><span>❤️</span>Wishlist</button>
+<button onclick="document.getElementById('admin').scrollIntoView()"><span>⚙️</span>Admin</button>
+</nav>
+
+<script>
+let products=[];
+let saved=[];
+let selected="All";
+let editing=-1;
+
+function card(p){
+let i=products.indexOf(p);
+return `
+<div class="card">
+<button class="heart" onclick="toggle(${i})">
+${saved.includes(i)?"❤️":"♡"}
+</button>
+<img src="${p.image}" alt="${p.name}">
+<h3>${p.name}</h3>
+<p style="font-size:12px;color:#888">${p.category} · ${p.platform}</p>
+<p class="price">₹${p.price}
+<del class="old">${p.old?"₹"+p.old:""}</del></p>
+<a class="buy" href="${p.link||'#'}" target="_blank" rel="noopener noreferrer"
+onclick="if(!this.getAttribute('href')||this.getAttribute('href')==='#'){event.preventDefault();alert('Affiliate link not available')}">
+Buy Now →
+</a>
+</div>`;
+}
+
+function render(){
+let q=document.getElementById("search").value.toLowerCase();
+
+let list=products.filter(p=>
+(selected==="All"||p.category===selected)&&
+p.name.toLowerCase().includes(q));
+
+document.getElementById("trending").innerHTML=
+list.filter(p=>p.trending).map(card).join("")||"<p>No trending products yet.</p>";
+
+document.getElementById("deals").innerHTML=
+list.filter(p=>p.deal).map(card).join("")||"<p>No deals yet.</p>";
+
+document.getElementById("wishlist").innerHTML=
+products.filter((p,i)=>saved.includes(i)).map(card).join("")||
+"<p>Your wishlist is empty.</p>";
+
+document.getElementById("manage").innerHTML=
+products.map((p,i)=>`
+<div class="adminProduct">
+<b>${p.name}</b> - ₹${p.price}
+<br>
+<button class="btn" onclick="editProduct(${i})">Edit</button>
+<button class="btn" onclick="deleteProduct(${i})">Delete</button>
+</div>`).join("")||"No products added.";
+}
+
+function choose(c){
+selected=c;
+render();
+}
+
+function toggle(i){
+if(saved.includes(i)) saved=saved.filter(x=>x!==i);
+else saved.push(i);
+render();
+}
+
+document.getElementById("productForm").addEventListener("submit",function(e){
+e.preventDefault();
+
+let p={
+name:document.getElementById("name").value.trim(),
+image:document.getElementById("image").value.trim(),
+price:document.getElementById("price").value,
+old:document.getElementById("old").value,
+category:document.getElementById("category").value,
+platform:document.getElementById("platform").value,
+link:document.getElementById("link").value.trim(),
+trending:document.getElementById("trendingCheck").checked,
+deal:document.getElementById("dealCheck").checked
+};
+
+if(p.link&&!/^https?:\/\//i.test(p.link)){
+alert("Enter a valid URL");
+return;
+}
+
+if(editing>=0){
+products[editing]=p;
+editing=-1;
+}else{
+products.push(p);
+}
+
+this.reset();
+render();
+alert("Product saved!");
+});
+
+function editProduct(i){
+let p=products[i];
+editing=i;
+
+document.getElementById("name").value=p.name;
+document.getElementById("image").value=p.image;
+document.getElementById("price").value=p.price;
+document.getElementById("old").value=p.old;
+document.getElementById("category").value=p.category;
+document.getElementById("platform").value=p.platform;
+document.getElementById("link").value=p.link;
+document.getElementById("trendingCheck").checked=p.trending;
+document.getElementById("dealCheck").checked=p.deal;
+
+document.getElementById("admin").scrollIntoView();
+}
+
+function deleteProduct(i){
+if(confirm("Delete this product?")){
+products.splice(i,1);
+saved=saved.filter(x=>x!==i).map(x=>x>i?x-1:x);
+render();
+}
+}
+
+render();
+</script>
+</body>
+</html>
